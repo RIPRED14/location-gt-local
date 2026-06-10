@@ -1,0 +1,975 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>GT-LOCATION — ERP de Gestion Intégrale</title>
+  <meta name="description" content="Système ERP complet de gestion de flotte, réservations, facturation, comptabilité, maintenance et ressources humaines pour GT-Location Agadir.">
+  <link rel="stylesheet" href="css/style.css">
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+</head>
+<body class="erp-body">
+
+  <!-- ERP TOPBAR -->
+  <header class="topbar" id="erp-nav">
+    <div class="logo-block">
+      <a href="index.html">
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 420 80" width="180" height="50">
+          <g transform="skewX(-14) translate(15, 2)">
+            <path d="M 108,12 L 40,12 C 18,12 10,24 10,44 C 10,64 18,76 40,76 L 86,76 C 92,76 94,72 94,66 L 94,60 C 94,54 90,52 86,52 L 42,52 C 28,52 24,47 24,44 C 24,41 28,36 42,36 L 94,36 C 102,36 106,30 106,24 L 106,20 C 106,14 102,12 94,12 Z" fill="#FFFFFF"/>
+            <path d="M 64,36 L 112,36 L 112,46 L 94,46 L 88,86 L 74,86 L 80,46 L 64,46 Z" fill="#2196F3"/>
+          </g>
+          <text x="126" y="44" font-family="'Barlow Condensed', Arial Narrow, sans-serif" font-weight="800" font-style="italic" font-size="34" fill="#FFFFFF" letter-spacing="1">GT-LOCATION</text>
+          <line x1="126" y1="58" x2="169" y2="58" stroke="#2196F3" stroke-width="1.5"/>
+          <text x="174" y="62" font-family="'Barlow Condensed', Arial Narrow, sans-serif" font-weight="600" font-size="10.5" fill="#2196F3" letter-spacing="3">LA ROUTE, EN TOUTE CONFIANCE</text>
+          <line x1="329" y1="58" x2="379" y2="58" stroke="#2196F3" stroke-width="1.5"/>
+        </svg>
+      </a>
+      <span class="badge-erp">ERP ADMIN</span>
+    </div>
+
+    <div class="topbar-right">
+      <span class="datetime" id="erp-datetime"></span>
+      <div class="user-pill">
+        <div class="avatar-ring">HE</div>
+        <span style="font-weight: 600;" id="user-display">Hamza Elabbar</span>
+      </div>
+    </div>
+  </header>
+
+  <!-- ERP LAYOUT: Sidebar + Main Content -->
+  <div class="erp-layout">
+
+    <!-- SIDEBAR NAVIGATION -->
+    <aside class="erp-sidebar sidebar" id="erp-sidebar">
+      <div class="erp-sidebar-section">
+        <div class="erp-sidebar-label nav-section-label">Opérations</div>
+        <div class="erp-sidebar-item nav-item active" onclick="switchModule('dashboard')" id="nav-dashboard">
+          <span class="sidebar-icon icon">📊</span> Tableau de Bord
+        </div>
+        <div class="erp-sidebar-item nav-item" onclick="switchModule('reservations')" id="nav-reservations">
+          <span class="sidebar-icon icon">📋</span> Réservations
+          <span class="erp-sidebar-badge nav-badge" id="badge-pending-res">0</span>
+        </div>
+        <div class="erp-sidebar-item nav-item" onclick="switchModule('fleet')" id="nav-fleet">
+          <span class="sidebar-icon icon">🚗</span> Gestion Flotte
+        </div>
+        <div class="erp-sidebar-item nav-item" onclick="switchModule('gps')" id="nav-gps">
+          <span class="sidebar-icon icon">📡</span> Télématique GPS
+          <span class="notif-dot nav-dot" id="gps-live-dot"></span>
+        </div>
+        <div class="erp-sidebar-item nav-item" onclick="switchModule('incidents')" id="nav-incidents">
+          <span class="sidebar-icon icon" style="color: var(--danger);">🚨</span> Sinistres &amp; Pannes
+          <span class="erp-sidebar-badge nav-badge" id="badge-incidents-count" style="background: var(--danger);">0</span>
+        </div>
+      </div>
+
+      <div class="erp-sidebar-section">
+        <div class="erp-sidebar-label nav-section-label">CRM & Clients</div>
+        <div class="erp-sidebar-item nav-item" onclick="switchModule('clients')" id="nav-clients">
+          <span class="sidebar-icon icon">👥</span> Base Clients
+        </div>
+        <div class="erp-sidebar-item nav-item" onclick="switchModule('contrats')" id="nav-contrats">
+          <span class="sidebar-icon icon">📄</span> Contrats
+        </div>
+        <div class="erp-sidebar-item nav-item" onclick="switchModule('reclamations')" id="nav-reclamations">
+          <span class="sidebar-icon icon">⚠️</span> Réclamations
+          <span class="sidebar-badge nav-badge warning" id="badge-reclamations-count">0</span>
+        </div>
+      </div>
+
+      <div class="erp-sidebar-section">
+        <div class="erp-sidebar-label nav-section-label">Finance</div>
+        <div class="erp-sidebar-item nav-item" onclick="switchModule('facturation')" id="nav-facturation">
+          <span class="sidebar-icon icon">🧾</span> Facturation
+        </div>
+        <div class="erp-sidebar-item nav-item" onclick="switchModule('comptabilite')" id="nav-comptabilite">
+          <span class="sidebar-icon icon">💰</span> Comptabilité
+        </div>
+      </div>
+
+      <div class="erp-sidebar-section">
+        <div class="erp-sidebar-label nav-section-label">Administration</div>
+        <div class="erp-sidebar-item nav-item" onclick="switchModule('maintenance')" id="nav-maintenance">
+          <span class="sidebar-icon icon">🔧</span> Maintenance
+          <span class="erp-sidebar-badge nav-badge" id="badge-maint-urgent" style="background: var(--accent-orange);">0</span>
+        </div>
+        <div class="erp-sidebar-item nav-item" onclick="switchModule('rh')" id="nav-rh">
+          <span class="sidebar-icon icon">🏢</span> Ressources Humaines
+        </div>
+      </div>
+    </aside>
+
+    <!-- MAIN CONTENT AREA -->
+    <div class="erp-main-content">
+
+      <!-- ==========================================
+           MODULE: DASHBOARD
+           ========================================== -->
+      <section class="erp-panel active" id="panel-dashboard">
+        <!-- Luxury Dashboard Header -->
+        <!-- Premium V2 Hero Banner -->
+        <div class="hero-banner">
+          <div class="hero-eyebrow"><span class="live-dot"></span> Division Prestige &middot; Agadir</div>
+          <h1>Central de supervision en temps réel</h1>
+          <p>Supervision de la flotte de prestige, géolocalisation et facturation intégrée.</p>
+          <button class="hero-cta">GT Luxury Hub</button>
+        </div>
+
+        <!-- KPI Row Premium -->
+        <div class="kpi-row">
+          <div class="kpi-card">
+            <span class="kpi-icon-bg">🚗</span>
+            <div class="kpi-label">Véhicules totaux</div>
+            <div class="kpi-value" id="val-fleet-count">0</div>
+            <div class="kpi-sub positive">Disponibles <span id="val-fleet-avail">0</span></div>
+          </div>
+          <div class="kpi-card">
+            <span class="kpi-icon-bg">📅</span>
+            <div class="kpi-label">Réservations</div>
+            <div class="kpi-value" id="val-rentals-active">0</div>
+            <div class="kpi-sub">Aujourd'hui</div>
+          </div>
+          <div class="kpi-card">
+            <span class="kpi-icon-bg">⏱</span>
+            <div class="kpi-label">Taux d'occupation</div>
+            <div class="kpi-value" id="val-utilization-rate">0%</div>
+            <div class="kpi-sub" id="val-utilization-trend">Ce mois</div>
+          </div>
+          <div class="kpi-card gold">
+            <span class="kpi-icon-bg">💰</span>
+            <div class="kpi-label">Chiffre d'affaire</div>
+            <div class="kpi-value" id="val-revenue-total">0 MAD</div>
+            <div class="kpi-sub">Ce mois</div>
+          </div>
+        </div>
+
+        <!-- Dashboard grid layout -->
+        <div class="main-grid">
+          <div>
+            <div class="panel" id="chart-card" style="margin-bottom: 24px;">
+              <div class="panel-header">
+                <h2>Revenus Mensuels (2026)</h2>
+                <span class="period" style="font-size: 12px; color: var(--text-muted);">Juin 2026</span>
+              </div>
+              <div style="position: relative; height: 260px; width: 100%; padding-top: 10px;">
+                <canvas id="revenueChart"></canvas>
+              </div>
+            </div>
+
+            <!-- Recent activity -->
+            <div class="panel">
+              <div class="panel-header">
+                <h2>Activité Récente</h2>
+              </div>
+              <div id="recent-activity-list"></div>
+            </div>
+          </div>
+
+          <div>
+            <div class="panel" id="alerts-card" style="height: 100%;">
+              <div class="panel-header alert-header">
+                <h2>Alertes Système</h2>
+                <span class="alert-count-badge" id="alerts-count-badge">0 Live</span>
+              </div>
+              <div class="alert-list" id="dashboard-alerts-list"></div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ==========================================
+           MODULE: RESERVATIONS
+           ========================================== -->
+      <section class="erp-panel" id="panel-reservations">
+        <div class="data-table-header">
+          <h3>Gestion des Réservations</h3>
+          <div class="data-table-actions">
+            <input type="text" class="search-input-erp" placeholder="🔍 Rechercher par client, réf, véhicule..." id="search-reservations" oninput="filterReservationsTable()">
+            <select class="search-input-erp" style="min-width: 150px;" id="filter-res-status" onchange="filterReservationsTable()">
+              <option value="all">Tous les statuts</option>
+              <option value="pending">En attente</option>
+              <option value="approved">Approuvées</option>
+              <option value="active">Actives</option>
+              <option value="completed">Terminées</option>
+              <option value="cancelled">Annulées</option>
+            </select>
+            <button class="btn-erp btn-erp-primary" onclick="exportReservationsCSV()">📥 Exporter CSV</button>
+          </div>
+        </div>
+
+        <div class="dashboard-card">
+          <div class="stats-row" style="margin-bottom: 20px;">
+            <div class="stat-block"><div class="stat-number" id="res-stat-total">0</div><div class="stat-desc">Total</div></div>
+            <div class="stat-block"><div class="stat-number" id="res-stat-pending" style="color: var(--accent-yellow);">0</div><div class="stat-desc">En attente</div></div>
+            <div class="stat-block"><div class="stat-number" id="res-stat-active" style="color: var(--accent-green);">0</div><div class="stat-desc">Actives</div></div>
+            <div class="stat-block"><div class="stat-number" id="res-stat-revenue" style="color: var(--primary-blue);">0 MAD</div><div class="stat-desc">CA Réservations</div></div>
+          </div>
+
+          <div class="table-responsive">
+            <table class="admin-table">
+              <thead>
+                <tr>
+                  <th>Réf</th>
+                  <th>Client</th>
+                  <th>Véhicule</th>
+                  <th>Lieu / Dates</th>
+                  <th>Montant</th>
+                  <th>Statut</th>
+                  <th>Actions</th>
+                </tr>
+              </thead>
+              <tbody id="reservations-table-body"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- ==========================================
+           MODULE: FLEET MANAGEMENT
+           ========================================== -->
+      <section class="erp-panel" id="panel-fleet">
+        <div class="data-table-header">
+          <h3>Gestion de la Flotte</h3>
+          <div class="data-table-actions">
+            <input type="text" class="search-input-erp" placeholder="🔍 Rechercher un véhicule..." id="search-fleet" oninput="filterFleetTable()">
+            <button class="btn-erp btn-erp-primary" onclick="openAddCarModal()">+ Ajouter Véhicule</button>
+            <button class="btn-erp btn-erp-outline" onclick="exportFleetCSV()">📥 Export</button>
+          </div>
+        </div>
+
+        <div class="kpi-grid" style="margin-bottom: 24px;">
+          <div class="kpi-card">
+            <div class="kpi-title">Disponibles</div>
+            <div class="kpi-value" id="fleet-stat-available" style="color: var(--accent-green);">0</div>
+          </div>
+          <div class="kpi-card">
+            <div class="kpi-title">En Location</div>
+            <div class="kpi-value" id="fleet-stat-rented" style="color: var(--accent-orange);">0</div>
+          </div>
+          <div class="kpi-card">
+            <div class="kpi-title">En Maintenance</div>
+            <div class="kpi-value" id="fleet-stat-maint" style="color: var(--accent-yellow);">0</div>
+          </div>
+          <div class="kpi-card">
+            <div class="kpi-title">Valeur Flotte</div>
+            <div class="kpi-value" id="fleet-stat-value" style="font-size: 24px;">0 MAD</div>
+          </div>
+        </div>
+
+        <div class="dashboard-card">
+          <div class="table-responsive">
+            <table class="admin-table">
+              <thead>
+                <tr>
+                  <th>ID</th>
+                  <th>Modèle</th>
+                  <th>Immatriculation</th>
+                  <th>Catégorie</th>
+                  <th>Boîte / Carburant</th>
+                  <th>Kilométrage</th>
+                  <th>Tarif / jour</th>
+                  <th>Statut</th>
+                  <th>Actions</th>
+                </tr>
+              </thead>
+              <tbody id="fleet-table-body"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- ==========================================
+           MODULE: INCIDENTS
+           ========================================== -->
+      <section class="erp-panel" id="panel-incidents">
+        <div class="data-table-header">
+          <h3>Sinistres &amp; Assistance de Flotte</h3>
+          <div class="data-table-actions">
+            <input type="text" class="search-input-erp" placeholder="🔍 Rechercher sinistre..." id="search-incidents" oninput="filterIncidentsTable()">
+          </div>
+        </div>
+
+        <div class="dashboard-card">
+          <div class="table-responsive">
+            <table class="admin-table">
+              <thead>
+                <tr>
+                  <th>Réf</th>
+                  <th>Type</th>
+                  <th>Contact Client</th>
+                  <th>Réf Réservation</th>
+                  <th>Message &amp; Position</th>
+                  <th>Date Signalement</th>
+                  <th>Recommandation Système</th>
+                  <th>Statut</th>
+                  <th>Actions</th>
+                </tr>
+              </thead>
+              <tbody id="incidents-table-body"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- ==========================================
+           MODULE: GPS TELEMATICS
+           ========================================== -->
+      <section class="erp-panel" id="panel-gps">
+        <div class="gps-monitor-grid">
+          <div class="gps-map-card">
+            <div class="gps-map-header">
+              <h3>Monitoring GPS - Agadir & Région</h3>
+              <span style="font-size: 12px; color: var(--text-muted);" id="map-telemetry-indicator">Traceurs actifs : <span id="active-trackers-count">0</span></span>
+            </div>
+            <div class="map-viewport" id="map-viewport-container">
+              <canvas id="gpsCanvas"></canvas>
+              <div class="hud-layer">
+                <div class="hud-item"><span class="hud-legend-dot normal"></span><span>Normal (< 120 km/h)</span></div>
+                <div class="hud-item"><span class="hud-legend-dot speeding"></span><span>Excès de vitesse</span></div>
+                <div class="hud-item"><span class="hud-legend-dot geofence"></span><span>Hors-limite</span></div>
+              </div>
+            </div>
+          </div>
+
+          <div class="gps-details-sidebar">
+            <div class="sidebar-header"><h3>Véhicules Connectés</h3></div>
+            <div class="vehicle-selector-list" id="gps-vehicle-list"></div>
+            <div class="telemetry-detail-panel" id="gps-details-hud" style="display: none;">
+              <div class="tel-header">
+                <span class="tel-title" id="hud-car-name">—</span>
+                <span class="badge status-active" id="hud-car-status">En Route</span>
+              </div>
+              <div class="tel-grid">
+                <div class="tel-card"><div class="tel-card-label">Vitesse</div><div class="tel-card-value" id="hud-car-speed">0 km/h</div></div>
+                <div class="tel-card"><div class="tel-card-label">Carburant</div><div class="tel-card-value" id="hud-car-fuel">0%</div></div>
+                <div class="tel-card" style="grid-column: 1 / -1;"><div class="tel-card-label">Position / Geofence</div><div class="tel-card-value" id="hud-car-geofence" style="font-size: 14px;">—</div></div>
+              </div>
+              <div class="remote-controls">
+                <button class="remote-btn btn-lock" id="btn-remote-lock" onclick="toggleRemoteEngineLock()">🔒 Verrouiller Moteur</button>
+                <button class="remote-btn btn-flash" onclick="triggerRemoteFlash()">⚡ Flasher Projecteurs</button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ==========================================
+           MODULE: CLIENTS / CRM
+           ========================================== -->
+      <section class="erp-panel" id="panel-clients">
+        <div class="data-table-header">
+          <h3>Base Clients / CRM</h3>
+          <div class="data-table-actions">
+            <input type="text" class="search-input-erp" placeholder="🔍 Rechercher un client..." id="search-clients" oninput="filterClientsTable()">
+            <button class="btn-erp btn-erp-primary" onclick="openClientModal()">+ Nouveau Client</button>
+            <button class="btn-erp btn-erp-outline" onclick="exportClientsCSV()">📥 Export</button>
+          </div>
+        </div>
+
+        <div class="kpi-grid" style="margin-bottom: 24px;">
+          <div class="kpi-card">
+            <div class="kpi-title">Total Clients</div>
+            <div class="kpi-value" id="clients-stat-total">0</div>
+          </div>
+          <div class="kpi-card">
+            <div class="kpi-title">Clients VIP</div>
+            <div class="kpi-value" id="clients-stat-vip" style="color: var(--accent-yellow);">0</div>
+          </div>
+          <div class="kpi-card">
+            <div class="kpi-title">Nouveaux (ce mois)</div>
+            <div class="kpi-value" id="clients-stat-new" style="color: var(--accent-green);">0</div>
+          </div>
+          <div class="kpi-card">
+            <div class="kpi-title">CA Clients</div>
+            <div class="kpi-value" id="clients-stat-ca" style="font-size: 22px;">0 MAD</div>
+          </div>
+        </div>
+
+        <div class="dashboard-card">
+          <div class="table-responsive">
+            <table class="admin-table">
+              <thead>
+                <tr>
+                  <th>ID</th>
+                  <th>Nom Complet</th>
+                  <th>Contact</th>
+                  <th>Permis / CIN</th>
+                  <th>Nb. Locations</th>
+                  <th>CA Total</th>
+                  <th>Type</th>
+                  <th>Actions</th>
+                </tr>
+              </thead>
+              <tbody id="clients-table-body"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- ==========================================
+           MODULE: CONTRATS
+           ========================================== -->
+      <section class="erp-panel" id="panel-contrats">
+        <div class="data-table-header">
+          <h3>Gestion des Contrats de Location</h3>
+          <div class="data-table-actions">
+            <input type="text" class="search-input-erp" placeholder="🔍 Rechercher un contrat..." id="search-contrats" oninput="filterContratsTable()">
+            <button class="btn-erp btn-erp-primary" onclick="openContratModal()">+ Nouveau Contrat</button>
+          </div>
+        </div>
+
+        <div class="dashboard-card">
+          <div class="stats-row" style="margin-bottom: 20px;">
+            <div class="stat-block"><div class="stat-number" id="contrats-stat-total">0</div><div class="stat-desc">Total</div></div>
+            <div class="stat-block"><div class="stat-number" id="contrats-stat-active" style="color: var(--accent-green);">0</div><div class="stat-desc">Actifs</div></div>
+            <div class="stat-block"><div class="stat-number" id="contrats-stat-expired" style="color: var(--accent-orange);">0</div><div class="stat-desc">Expirés</div></div>
+          </div>
+          <div id="contrats-list"></div>
+        </div>
+      </section>
+
+      <!-- ==========================================
+           MODULE: RECLAMATIONS
+           ========================================== -->
+      <section class="erp-panel" id="panel-reclamations">
+        <div class="data-table-header">
+          <h3>Réclamations & Plaintes Client</h3>
+          <div class="data-table-actions">
+            <input type="text" class="search-input-erp" placeholder="🔍 Rechercher une réclamation..." id="search-complaints" oninput="filterComplaintsTable()">
+          </div>
+        </div>
+
+        <div class="dashboard-card">
+          <div class="table-responsive">
+            <table class="admin-table">
+              <thead>
+                <tr>
+                  <th>Réf Réclamation</th>
+                  <th>Email Client</th>
+                  <th>Réf Réservation</th>
+                  <th>Description du Problème</th>
+                  <th>Date de Soumission</th>
+                  <th>Statut</th>
+                  <th>Actions</th>
+                </tr>
+              </thead>
+              <tbody id="complaints-table-body"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- ==========================================
+           MODULE: FACTURATION
+           ========================================== -->
+      <section class="erp-panel" id="panel-facturation">
+        <div class="data-table-header">
+          <h3>Facturation & Paiements</h3>
+          <div class="data-table-actions">
+            <input type="text" class="search-input-erp" placeholder="🔍 Rechercher une facture..." id="search-invoices" oninput="filterInvoicesTable()">
+            <button class="btn-erp btn-erp-primary" onclick="generateAllInvoices()">⚙ Générer Factures</button>
+            <button class="btn-erp btn-erp-outline" onclick="exportInvoicesCSV()">📥 Export</button>
+          </div>
+        </div>
+
+        <div class="kpi-grid" style="margin-bottom: 24px;">
+          <div class="kpi-card">
+            <div class="kpi-title">Factures émises</div>
+            <div class="kpi-value" id="inv-stat-total">0</div>
+          </div>
+          <div class="kpi-card">
+            <div class="kpi-title">Montant payé</div>
+            <div class="kpi-value" id="inv-stat-paid" style="color: var(--accent-green); font-size: 22px;">0 MAD</div>
+          </div>
+          <div class="kpi-card">
+            <div class="kpi-title">Impayés</div>
+            <div class="kpi-value" id="inv-stat-unpaid" style="color: var(--accent-red); font-size: 22px;">0 MAD</div>
+          </div>
+          <div class="kpi-card">
+            <div class="kpi-title">Taux recouvrement</div>
+            <div class="kpi-value" id="inv-stat-recovery">0%</div>
+          </div>
+        </div>
+
+        <div class="dashboard-card">
+          <div class="table-responsive">
+            <table class="admin-table">
+              <thead>
+                <tr>
+                  <th>N° Facture</th>
+                  <th>Client</th>
+                  <th>Contrat / Réf</th>
+                  <th>Date émission</th>
+                  <th>Montant TTC</th>
+                  <th>Statut</th>
+                  <th>Actions</th>
+                </tr>
+              </thead>
+              <tbody id="invoices-table-body"></tbody>
+            </table>
+          </div>
+        </div>
+
+        <!-- Invoice preview modal zone -->
+        <div id="invoice-preview-zone" style="display:none; margin-top: 24px;"></div>
+      </section>
+
+      <!-- ==========================================
+           MODULE: COMPTABILITÉ
+           ========================================== -->
+      <section class="erp-panel" id="panel-comptabilite">
+        <div class="data-table-header">
+          <h3>Comptabilité & Finances</h3>
+          <div class="data-table-actions">
+            <select class="search-input-erp" style="min-width: 150px;" id="compta-period" onchange="updateComptabilite()">
+              <option value="month">Ce mois</option>
+              <option value="quarter">Ce trimestre</option>
+              <option value="year">Cette année</option>
+            </select>
+            <button class="btn-erp btn-erp-outline" onclick="exportComptaCSV()">📥 Export Grand Livre</button>
+          </div>
+        </div>
+
+        <!-- Financial summary cards -->
+        <div class="fin-summary-grid" id="fin-summary-cards">
+          <div class="fin-card">
+            <div class="fin-card-title">Chiffre d'Affaires</div>
+            <div class="fin-card-amount positive" id="compta-ca">0 MAD</div>
+            <div class="fin-card-sub">Total recettes location + services</div>
+            <div class="mini-chart" id="ca-mini-chart"></div>
+          </div>
+          <div class="fin-card">
+            <div class="fin-card-title">Charges & Dépenses</div>
+            <div class="fin-card-amount negative" id="compta-charges">0 MAD</div>
+            <div class="fin-card-sub">Maintenance, salaires, assurances, carburant</div>
+            <div class="mini-chart" id="charges-mini-chart"></div>
+          </div>
+          <div class="fin-card">
+            <div class="fin-card-title">Résultat Net</div>
+            <div class="fin-card-amount" id="compta-result">0 MAD</div>
+            <div class="fin-card-sub">Bénéfice / Perte de la période</div>
+            <div class="progress-bar-wrapper">
+              <div class="progress-bar-fill green" id="compta-margin-bar" style="width: 0%;"></div>
+            </div>
+            <div class="fin-card-sub" id="compta-margin-text">Marge : 0%</div>
+          </div>
+        </div>
+
+        <div class="dashboard-layout">
+          <div>
+            <div class="dashboard-card">
+              <div class="dashboard-card-title"><span>Journal des Écritures</span></div>
+              <div class="expense-list" id="compta-journal-list"></div>
+            </div>
+          </div>
+          <div>
+            <div class="dashboard-card">
+              <div class="dashboard-card-title"><span>Répartition des Charges</span></div>
+              <div id="charges-breakdown-list"></div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ==========================================
+           MODULE: MAINTENANCE
+           ========================================== -->
+      <section class="erp-panel" id="panel-maintenance">
+        <div class="data-table-header">
+          <h3>Planning Maintenance Véhicules</h3>
+          <div class="data-table-actions">
+            <button class="btn-erp btn-erp-primary" onclick="openMaintenanceModal()">+ Nouvelle Intervention</button>
+            <button class="btn-erp btn-erp-outline" onclick="exportMaintenanceCSV()">📥 Export</button>
+          </div>
+        </div>
+
+        <div class="kpi-grid" style="margin-bottom: 24px;">
+          <div class="kpi-card">
+            <div class="kpi-title">Interventions Planifiées</div>
+            <div class="kpi-value" id="maint-stat-planned">0</div>
+          </div>
+          <div class="kpi-card">
+            <div class="kpi-title">En Cours</div>
+            <div class="kpi-value" id="maint-stat-ongoing" style="color: var(--accent-orange);">0</div>
+          </div>
+          <div class="kpi-card">
+            <div class="kpi-title">Terminées ce mois</div>
+            <div class="kpi-value" id="maint-stat-done" style="color: var(--accent-green);">0</div>
+          </div>
+          <div class="kpi-card">
+            <div class="kpi-title">Coût total maintenance</div>
+            <div class="kpi-value" id="maint-stat-cost" style="font-size: 22px; color: var(--accent-red);">0 MAD</div>
+          </div>
+        </div>
+
+        <div class="dashboard-layout">
+          <div>
+            <div class="dashboard-card">
+              <div class="dashboard-card-title"><span>Interventions à venir</span></div>
+              <div class="table-responsive">
+                <table class="admin-table">
+                  <thead>
+                    <tr>
+                      <th>Véhicule</th>
+                      <th>Type</th>
+                      <th>Date prévue</th>
+                      <th>Coût estimé</th>
+                      <th>Priorité</th>
+                      <th>Actions</th>
+                    </tr>
+                  </thead>
+                  <tbody id="maintenance-table-body"></tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+          <div>
+            <div class="dashboard-card">
+              <div class="dashboard-card-title"><span>Historique Récent</span></div>
+              <div class="maintenance-timeline" id="maintenance-timeline"></div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ==========================================
+           MODULE: RESSOURCES HUMAINES
+           ========================================== -->
+      <section class="erp-panel" id="panel-rh">
+        <div class="data-table-header">
+          <h3>Ressources Humaines</h3>
+          <div class="data-table-actions">
+            <button class="btn-erp btn-erp-primary" onclick="openStaffModal()">+ Nouvel Employé</button>
+          </div>
+        </div>
+
+        <div class="kpi-grid" style="margin-bottom: 24px;">
+          <div class="kpi-card">
+            <div class="kpi-title">Effectif Total</div>
+            <div class="kpi-value" id="rh-stat-total">0</div>
+          </div>
+          <div class="kpi-card">
+            <div class="kpi-title">Masse Salariale</div>
+            <div class="kpi-value" id="rh-stat-salary" style="font-size: 22px;">0 MAD</div>
+          </div>
+          <div class="kpi-card">
+            <div class="kpi-title">En Service</div>
+            <div class="kpi-value" id="rh-stat-active" style="color: var(--accent-green);">0</div>
+          </div>
+          <div class="kpi-card">
+            <div class="kpi-title">En Congé</div>
+            <div class="kpi-value" id="rh-stat-leave" style="color: var(--accent-orange);">0</div>
+          </div>
+        </div>
+
+        <div class="dashboard-card">
+          <div class="dashboard-card-title"><span>Équipe GT-Location</span></div>
+          <div class="staff-grid" id="staff-grid-container"></div>
+        </div>
+      </section>
+
+    </div><!-- end .erp-main-content -->
+  </div><!-- end .erp-layout -->
+
+  <!-- ==========================================
+       UNIVERSAL MODALS
+       ========================================== -->
+
+  <!-- Add Car Modal -->
+  <div class="admin-modal" id="add-car-modal">
+    <div class="admin-modal-content wide">
+      <div class="admin-modal-header">
+        <h3>Ajouter un Véhicule</h3>
+        <button class="admin-modal-close" onclick="closeModal('add-car-modal')">&times;</button>
+      </div>
+      <div class="admin-modal-body">
+        <form id="add-car-form" onsubmit="event.preventDefault(); submitAddCar();">
+          <div class="form-grid-2">
+            <div class="form-group">
+              <label for="new-car-name">Modèle / Marque</label>
+              <input type="text" class="form-control" id="new-car-name" required placeholder="Ex: Range Rover Velar">
+            </div>
+            <div class="form-group">
+              <label for="new-car-plate">Immatriculation</label>
+              <input type="text" class="form-control" id="new-car-plate" required placeholder="Ex: 12345-A-8">
+            </div>
+          </div>
+          <div class="form-grid-3">
+            <div class="form-group">
+              <label for="new-car-category">Catégorie</label>
+              <select class="form-control" id="new-car-category" required>
+                <option value="suv">SUV</option>
+                <option value="sedan">Berline</option>
+                <option value="economy">Citadine</option>
+                <option value="4x4">4x4</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label for="new-car-rate">Tarif (MAD/jour)</label>
+              <input type="number" class="form-control" id="new-car-rate" required placeholder="500">
+            </div>
+            <div class="form-group">
+              <label for="new-car-km">Kilométrage</label>
+              <input type="number" class="form-control" id="new-car-km" value="0" min="0">
+            </div>
+          </div>
+          <div class="form-grid-3">
+            <div class="form-group">
+              <label for="new-car-trans">Transmission</label>
+              <select class="form-control" id="new-car-trans" required>
+                <option value="Automatique">Automatique</option>
+                <option value="Manuelle">Manuelle</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label for="new-car-fuel">Carburant</label>
+              <select class="form-control" id="new-car-fuel" required>
+                <option value="Diesel">Diesel</option>
+                <option value="Essence">Essence</option>
+                <option value="Electrique">Électrique</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label for="new-car-seats">Places</label>
+              <input type="number" class="form-control" id="new-car-seats" required value="5" min="2" max="9">
+            </div>
+          </div>
+          <div class="form-grid-2">
+            <div class="form-group">
+              <label for="new-car-year">Année modèle</label>
+              <input type="number" class="form-control" id="new-car-year" value="2024" min="2015" max="2027">
+            </div>
+            <div class="form-group">
+              <label for="new-car-color">Couleur</label>
+              <input type="color" class="form-control" id="new-car-color" value="#000000" style="padding: 4px; height: 44px;">
+            </div>
+          </div>
+          <button type="submit" style="display: none;" id="btn-submit-car-form"></button>
+        </form>
+      </div>
+      <div class="admin-modal-footer">
+        <button class="btn-erp btn-erp-outline" onclick="closeModal('add-car-modal')">Annuler</button>
+        <button class="btn-erp btn-erp-primary" onclick="document.getElementById('btn-submit-car-form').click();">Ajouter</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Add Client Modal -->
+  <div class="admin-modal" id="add-client-modal">
+    <div class="admin-modal-content wide">
+      <div class="admin-modal-header">
+        <h3>Nouveau Client</h3>
+        <button class="admin-modal-close" onclick="closeModal('add-client-modal')">&times;</button>
+      </div>
+      <div class="admin-modal-body">
+        <form id="add-client-form" onsubmit="event.preventDefault(); submitAddClient();">
+          <div class="form-grid-2">
+            <div class="form-group">
+              <label for="cl-fname">Prénom</label>
+              <input type="text" class="form-control" id="cl-fname" required placeholder="Prénom">
+            </div>
+            <div class="form-group">
+              <label for="cl-lname">Nom</label>
+              <input type="text" class="form-control" id="cl-lname" required placeholder="Nom">
+            </div>
+          </div>
+          <div class="form-grid-2">
+            <div class="form-group">
+              <label for="cl-email">Email</label>
+              <input type="email" class="form-control" id="cl-email" required placeholder="email@exemple.com">
+            </div>
+            <div class="form-group">
+              <label for="cl-phone">Téléphone</label>
+              <input type="tel" class="form-control" id="cl-phone" required placeholder="+212 6XX-XXXXXX">
+            </div>
+          </div>
+          <div class="form-grid-2">
+            <div class="form-group">
+              <label for="cl-license">N° Permis</label>
+              <input type="text" class="form-control" id="cl-license" required placeholder="12/345678">
+            </div>
+            <div class="form-group">
+              <label for="cl-cin">CIN / Passeport</label>
+              <input type="text" class="form-control" id="cl-cin" required placeholder="AB123456">
+            </div>
+          </div>
+          <div class="form-grid-2">
+            <div class="form-group">
+              <label for="cl-address">Adresse</label>
+              <input type="text" class="form-control" id="cl-address" placeholder="Agadir, Maroc">
+            </div>
+            <div class="form-group">
+              <label for="cl-type">Type Client</label>
+              <select class="form-control" id="cl-type">
+                <option value="standard">Standard</option>
+                <option value="vip">VIP</option>
+                <option value="entreprise">Entreprise</option>
+              </select>
+            </div>
+          </div>
+          <div class="form-group">
+            <label for="cl-notes">Notes internes</label>
+            <textarea class="form-control" id="cl-notes" rows="2" placeholder="Notes sur le client..." style="resize:vertical;"></textarea>
+          </div>
+          <button type="submit" style="display: none;" id="btn-submit-client-form"></button>
+        </form>
+      </div>
+      <div class="admin-modal-footer">
+        <button class="btn-erp btn-erp-outline" onclick="closeModal('add-client-modal')">Annuler</button>
+        <button class="btn-erp btn-erp-primary" onclick="document.getElementById('btn-submit-client-form').click();">Ajouter</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Maintenance Modal -->
+  <div class="admin-modal" id="add-maintenance-modal">
+    <div class="admin-modal-content wide">
+      <div class="admin-modal-header">
+        <h3>Planifier Intervention</h3>
+        <button class="admin-modal-close" onclick="closeModal('add-maintenance-modal')">&times;</button>
+      </div>
+      <div class="admin-modal-body">
+        <form id="add-maintenance-form" onsubmit="event.preventDefault(); submitMaintenance();">
+          <div class="form-grid-2">
+            <div class="form-group">
+              <label for="maint-vehicle">Véhicule</label>
+              <select class="form-control" id="maint-vehicle" required></select>
+            </div>
+            <div class="form-group">
+              <label for="maint-type">Type d'intervention</label>
+              <select class="form-control" id="maint-type" required>
+                <option value="Vidange & Filtres">Vidange & Filtres</option>
+                <option value="Freins">Freins</option>
+                <option value="Pneus">Pneus</option>
+                <option value="Climatisation">Climatisation</option>
+                <option value="Courroie Distribution">Courroie Distribution</option>
+                <option value="Diagnostic Électronique">Diagnostic Électronique</option>
+                <option value="Carrosserie">Carrosserie</option>
+                <option value="Contrôle Technique">Contrôle Technique</option>
+                <option value="Autre">Autre</option>
+              </select>
+            </div>
+          </div>
+          <div class="form-grid-3">
+            <div class="form-group">
+              <label for="maint-date">Date prévue</label>
+              <input type="date" class="form-control" id="maint-date" required>
+            </div>
+            <div class="form-group">
+              <label for="maint-cost">Coût estimé (MAD)</label>
+              <input type="number" class="form-control" id="maint-cost" required placeholder="1500">
+            </div>
+            <div class="form-group">
+              <label for="maint-priority">Priorité</label>
+              <select class="form-control" id="maint-priority">
+                <option value="normal">Normale</option>
+                <option value="high">Haute</option>
+                <option value="urgent">Urgente</option>
+              </select>
+            </div>
+          </div>
+          <div class="form-group">
+            <label for="maint-notes">Description</label>
+            <textarea class="form-control" id="maint-notes" rows="2" placeholder="Détails de l'intervention..." style="resize:vertical;"></textarea>
+          </div>
+          <button type="submit" style="display:none;" id="btn-submit-maint-form"></button>
+        </form>
+      </div>
+      <div class="admin-modal-footer">
+        <button class="btn-erp btn-erp-outline" onclick="closeModal('add-maintenance-modal')">Annuler</button>
+        <button class="btn-erp btn-erp-primary" onclick="document.getElementById('btn-submit-maint-form').click();">Planifier</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Staff Modal -->
+  <div class="admin-modal" id="add-staff-modal">
+    <div class="admin-modal-content wide">
+      <div class="admin-modal-header">
+        <h3>Nouvel Employé</h3>
+        <button class="admin-modal-close" onclick="closeModal('add-staff-modal')">&times;</button>
+      </div>
+      <div class="admin-modal-body">
+        <form id="add-staff-form" onsubmit="event.preventDefault(); submitAddStaff();">
+          <div class="form-grid-2">
+            <div class="form-group">
+              <label for="staff-fname">Prénom</label>
+              <input type="text" class="form-control" id="staff-fname" required>
+            </div>
+            <div class="form-group">
+              <label for="staff-lname">Nom</label>
+              <input type="text" class="form-control" id="staff-lname" required>
+            </div>
+          </div>
+          <div class="form-grid-2">
+            <div class="form-group">
+              <label for="staff-role">Poste</label>
+              <select class="form-control" id="staff-role" required>
+                <option value="Agent Commercial">Agent Commercial</option>
+                <option value="Chauffeur Livreur">Chauffeur Livreur</option>
+                <option value="Mécanicien">Mécanicien</option>
+                <option value="Comptable">Comptable</option>
+                <option value="Responsable Agence">Responsable Agence</option>
+                <option value="Support Client">Support Client</option>
+                <option value="Technicien GPS">Technicien GPS</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label for="staff-salary">Salaire mensuel (MAD)</label>
+              <input type="number" class="form-control" id="staff-salary" required placeholder="5000">
+            </div>
+          </div>
+          <div class="form-grid-2">
+            <div class="form-group">
+              <label for="staff-phone">Téléphone</label>
+              <input type="tel" class="form-control" id="staff-phone" required placeholder="+212 6XX-XXXXXX">
+            </div>
+            <div class="form-group">
+              <label for="staff-status">Statut</label>
+              <select class="form-control" id="staff-status">
+                <option value="active">En Service</option>
+                <option value="leave">En Congé</option>
+              </select>
+            </div>
+          </div>
+          <div class="form-group">
+            <label for="staff-hire-date">Date d'embauche</label>
+            <input type="date" class="form-control" id="staff-hire-date" required>
+          </div>
+          <button type="submit" style="display:none;" id="btn-submit-staff-form"></button>
+        </form>
+      </div>
+      <div class="admin-modal-footer">
+        <button class="btn-erp btn-erp-outline" onclick="closeModal('add-staff-modal')">Annuler</button>
+        <button class="btn-erp btn-erp-primary" onclick="document.getElementById('btn-submit-staff-form').click();">Ajouter</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- FLOATING ERP ASSISTANT -->
+  <div class="floating-hub" id="floating-hub">
+    <!-- Main trigger button -->
+    <button class="hub-btn main-trigger" onclick="toggleHubWindow('chatbot-window')" title="Assistant Admin IA">⚡</button>
+
+    <!-- Chatbot Window -->
+    <div class="hub-window" id="chatbot-window">
+      <div class="hub-window-header">
+        <h4>Assistant Admin GT-Location</h4>
+        <button class="hub-window-close" onclick="closeHubWindow('chatbot-window')">&times;</button>
+      </div>
+      <div class="hub-window-body" id="chat-body">
+        <div class="chat-messages" id="chat-messages">
+          <div class="chat-msg bot">Bonjour Hamza ! Je suis votre copilote de gestion GT-Location. Comment puis-je vous aider ? (Ex: bloquer, gps, flotte, chiffre)</div>
+        </div>
+      </div>
+      <div class="chat-input-area">
+        <input type="text" class="chat-input" id="chat-input" placeholder="Posez une question administrative..." onkeypress="handleChatKeyPress(event)">
+        <button class="chat-send-btn" onclick="sendChatMessage()">➔</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="js/erp.js"></script>
+</body>
+</html>

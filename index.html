@@ -1,0 +1,452 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>GT-LOCATION — Location de voiture à Agadir</title>
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+
+  <!-- NAVBAR -->
+  <nav class="navbar" id="main-nav">
+    <div class="container">
+      <a href="index.html" class="nav-logo" id="brand-logo">
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 420 80" width="220" height="60">
+          <g transform="skewX(-14) translate(15, 2)">
+            <path d="M 108,12 L 40,12 C 18,12 10,24 10,44 C 10,64 18,76 40,76 L 86,76 C 92,76 94,72 94,66 L 94,60 C 94,54 90,52 86,52 L 42,52 C 28,52 24,47 24,44 C 24,41 28,36 42,36 L 94,36 C 102,36 106,30 106,24 L 106,20 C 106,14 102,12 94,12 Z" fill="#FFFFFF"/>
+            <path d="M 64,36 L 112,36 L 112,46 L 94,46 L 88,86 L 74,86 L 80,46 L 64,46 Z" fill="#2196F3"/>
+          </g>
+          <text x="126" y="44" font-family="'Barlow Condensed', Arial Narrow, sans-serif" font-weight="800" font-style="italic" font-size="34" fill="#FFFFFF" letter-spacing="1">GT-LOCATION</text>
+          <line x1="126" y1="58" x2="169" y2="58" stroke="#2196F3" stroke-width="1.5"/>
+          <text x="174" y="62" font-family="'Barlow Condensed', Arial Narrow, sans-serif" font-weight="600" font-size="10.5" fill="#2196F3" letter-spacing="3">LA ROUTE, EN TOUTE CONFIANCE</text>
+          <line x1="329" y1="58" x2="379" y2="58" stroke="#2196F3" stroke-width="1.5"/>
+        </svg>
+      </a>
+      <ul class="nav-links">
+        <li><a href="#hero-section">Accueil</a></li>
+        <li><a href="#fleet">Notre Flotte</a></li>
+        <li><a href="#features-section">Nos Services</a></li>
+      </ul>
+    </div>
+  </nav>
+
+  <!-- HERO SECTION -->
+  <header class="hero" id="hero-section">
+    <div class="container">
+      <div class="hero-content">
+        <div class="eyebrow" id="eyebrow-main">Service Premium & Clés en Main</div>
+        <h1 id="hero-title">L'Élégance de la route<br>à chaque instant</h1>
+        <p class="hero-sub" id="hero-description">Explorez Agadir et sa région au volant de nos derniers modèles haut de gamme. Livraison sur mesure à l'aéroport ou à votre hôtel et assistance 24/7 incluse.</p>
+        <a href="#fleet" class="btn-primary" id="cta-book">Parcourir notre flotte</a>
+      </div>
+    </div>
+  </header>
+
+  <!-- SEARCH WIDGET -->
+  <section class="container">
+    <div class="search-widget" id="search-widget-card">
+      <form class="search-form" id="search-rent-form" onsubmit="event.preventDefault(); applySearchFilters();">
+        <div class="form-group">
+          <label for="pickup-location">Lieu de prise</label>
+          <select class="form-control" id="pickup-location" required>
+            <option value="Agadir Aéroport Al Massira">Agadir Aéroport Al Massira (AGA)</option>
+            <option value="Agadir Centre-Ville">Agadir Centre-Ville (Agence)</option>
+            <option value="Agadir Marina">Agadir Marina / Port</option>
+            <option value="Taghazout Hotels">Taghazout / Zone Hôtelière</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label for="pickup-date">Date de départ</label>
+          <input type="date" class="form-control" id="pickup-date" required>
+        </div>
+        <div class="form-group">
+          <label for="return-date">Date de retour</label>
+          <input type="date" class="form-control" id="return-date" required>
+        </div>
+        <div class="form-group">
+          <label for="car-class">Catégorie</label>
+          <select class="form-control" id="car-class">
+            <option value="all">Toutes catégories</option>
+            <option value="suv">SUV / CrossOver</option>
+            <option value="sedan">Berline Premium</option>
+            <option value="economy">Citadine Économique</option>
+            <option value="4x4">4x4 Tout-Terrain</option>
+          </select>
+        </div>
+        <button type="submit" class="btn-primary" style="width: 100%; padding: 12px 0;" id="search-submit-btn">Filtrer</button>
+      </form>
+    </div>
+  </section>
+
+  <!-- FLEET CATALOG SECTION -->
+  <section class="fleet-section" id="fleet">
+    <div class="container">
+      <div class="section-header">
+        <div class="eyebrow">Notre flotte de véhicules</div>
+        <h2>Choisissez votre véhicule idéal</h2>
+      </div>
+
+      <!-- Categories Filter bar -->
+      <ul class="fleet-filters" id="category-filters-container">
+        <li><button class="filter-btn active" onclick="filterFleet('all', this)" id="filter-all">Tout</button></li>
+        <li><button class="filter-btn" onclick="filterFleet('suv', this)" id="filter-suv">SUV</button></li>
+        <li><button class="filter-btn" onclick="filterFleet('sedan', this)" id="filter-sedan">Berline</button></li>
+        <li><button class="filter-btn" onclick="filterFleet('economy', this)" id="filter-economy">Citadine</button></li>
+        <li><button class="filter-btn" onclick="filterFleet('4x4', this)" id="filter-4x4">4x4</button></li>
+      </ul>
+
+      <!-- Fleet Grid container -->
+      <div class="fleet-grid" id="fleet-grid-container">
+        <!-- Rendered dynamically by js/app.js -->
+      </div>
+    </div>
+  </section>
+
+  <!-- FEATURES SECTION (Sombre + Photos) -->
+  <section class="bottom" id="features-section">
+    <!-- Photo 1: SUV driving in Agadir -->
+    <div class="bottom-photo" id="photo-suv-wrapper">
+      <img src="img/suv.png" alt="GT-Location SUV Range Rover à Agadir" id="photo-suv">
+    </div>
+    <!-- Photo 2: Handing over keys -->
+    <div class="bottom-photo" id="photo-keys-wrapper">
+      <img src="img/keys.png" alt="Remise de clés GT-Location" id="photo-keys">
+    </div>
+    <!-- Features List -->
+    <div class="features" id="features-list-wrapper">
+      <div class="feature-item" id="feat-recent-cars">
+        <div class="feature-icon">🚗</div>
+        <div>
+          <div class="feature-title">Véhicules récents</div>
+          <div class="feature-desc">Une flotte neuve, confortable, entretenue rigoureusement, et parfaitement sécurisée.</div>
+        </div>
+      </div>
+      <div class="feature-item" id="feat-quick-booking">
+        <div class="feature-icon">⏱</div>
+        <div>
+          <div class="feature-title">Réservation rapide</div>
+          <div class="feature-desc">Validez votre voiture en ligne en 3 étapes. Annulation gratuite jusqu'à 24h avant.</div>
+        </div>
+      </div>
+      <div class="feature-item" id="feat-support">
+        <div class="feature-icon">🎧</div>
+        <div>
+          <div class="feature-title">Support 7J/7</div>
+          <div class="feature-desc">Une assistance téléphonique et physique disponible à Agadir et ses environs.</div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- BOOKING WIZARD MODAL -->
+  <div class="modal" id="booking-modal">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h3 id="modal-car-title">Réserver un véhicule</h3>
+        <button class="modal-close" onclick="closeBookingModal()" id="modal-close-btn">&times;</button>
+      </div>
+      <div class="modal-body">
+        
+        <!-- Wizard Progress Tracker -->
+        <div class="wizard-progress">
+          <div class="wizard-progress-bar" id="wizard-progress-bar"></div>
+          <div class="wizard-step active" id="step-dot-1">1<span class="wizard-step-label">Options</span></div>
+          <div class="wizard-step" id="step-dot-2">2<span class="wizard-step-label">Conducteur</span></div>
+          <div class="wizard-step" id="step-dot-3">3<span class="wizard-step-label">Paiement</span></div>
+          <div class="wizard-step" id="step-dot-4">4<span class="wizard-step-label">Statut</span></div>
+        </div>
+
+        <!-- Panel 1: Select Extras & Summary -->
+        <div class="wizard-panel active" id="panel-1">
+          <h4 style="margin-bottom: 16px; font-size: 16px; letter-spacing: 0.5px;">Options Additionnelles</h4>
+          <div class="extras-grid">
+            <div class="extra-card" id="extra-gps" onclick="toggleExtra('gps')">
+              <div class="extra-details">
+                <div class="extra-checkbox" id="chk-gps">&#x2713;</div>
+                <div>
+                  <div class="extra-title">Système GPS & Télématique Client</div>
+                  <div class="extra-desc">Accès au portail de suivi en temps réel de votre véhicule loué.</div>
+                </div>
+              </div>
+              <div class="extra-price">50 MAD<span style="font-size: 10px; font-weight: normal; color: var(--text-muted);">/jour</span></div>
+            </div>
+
+            <div class="extra-card" id="extra-seat" onclick="toggleExtra('seat')">
+              <div class="extra-details">
+                <div class="extra-checkbox" id="chk-seat">&#x2713;</div>
+                <div>
+                  <div class="extra-title">Siège Enfant / Bébé</div>
+                  <div class="extra-desc">Siège auto homologué installé avant la livraison.</div>
+                </div>
+              </div>
+              <div class="extra-price">30 MAD<span style="font-size: 10px; font-weight: normal; color: var(--text-muted);">/jour</span></div>
+            </div>
+
+            <div class="extra-card" id="extra-insurance" onclick="toggleExtra('insurance')">
+              <div class="extra-details">
+                <div class="extra-checkbox" id="chk-insurance">&#x2713;</div>
+                <div>
+                  <div class="extra-title">Assurance Zéro Franchise (Premium)</div>
+                  <div class="extra-desc">Rachats de franchise complets en cas de collision ou de vol.</div>
+                </div>
+              </div>
+              <div class="extra-price">120 MAD<span style="font-size: 10px; font-weight: normal; color: var(--text-muted);">/jour</span></div>
+            </div>
+          </div>
+
+          <!-- Total price summary -->
+          <div class="summary-block" id="booking-summary-block">
+            <div class="summary-row">
+              <span>Tarif de base (voiture)</span>
+              <span id="summary-base-price">0 MAD</span>
+            </div>
+            <div class="summary-row">
+              <span>Nombre de jours</span>
+              <span id="summary-days">1 jour</span>
+            </div>
+            <div class="summary-row">
+              <span>Options selectionnées</span>
+              <span id="summary-options-price">0 MAD</span>
+            </div>
+            <div class="summary-row total">
+              <span>Montant Total</span>
+              <span id="summary-total-price">0 MAD</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Panel 2: Driver Details form -->
+        <div class="wizard-panel" id="panel-2">
+          <h4 style="margin-bottom: 20px; font-size: 16px; letter-spacing: 0.5px;">Informations du Conducteur</h4>
+          <form id="driver-info-form">
+            <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 16px;">
+              <div class="form-group">
+                <label for="driver-fname">Prénom</label>
+                <input type="text" class="form-control" id="driver-fname" required placeholder="Ex: Jean">
+              </div>
+              <div class="form-group">
+                <label for="driver-lname">Nom</label>
+                <input type="text" class="form-control" id="driver-lname" required placeholder="Ex: Dupont">
+              </div>
+            </div>
+            <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 16px;">
+              <div class="form-group">
+                <label for="driver-email">Adresse Email</label>
+                <input type="email" class="form-control" id="driver-email" required placeholder="nom@exemple.com">
+              </div>
+              <div class="form-group">
+                <label for="driver-phone">Numéro de téléphone</label>
+                <input type="tel" class="form-control" id="driver-phone" required placeholder="Ex: +212 600-000000">
+              </div>
+            </div>
+            <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 16px;">
+              <div class="form-group">
+                <label for="driver-license">Numéro Permis de Conduire</label>
+                <input type="text" class="form-control" id="driver-license" required placeholder="Ex: 12/345678">
+              </div>
+              <div class="form-group">
+                <label for="driver-passport">N° Passeport ou C.I.N</label>
+                <input type="text" class="form-control" id="driver-passport" required placeholder="Ex: AB123456">
+              </div>
+            </div>
+          </form>
+        </div>
+
+        <!-- Panel 3: Payment details mock -->
+        <div class="wizard-panel" id="panel-3">
+          <h4 style="margin-bottom: 20px; font-size: 16px; letter-spacing: 0.5px;">Mode de Paiement</h4>
+          <div style="margin-bottom: 20px;">
+            <label style="display: flex; align-items: center; gap: 10px; cursor: pointer;">
+              <input type="radio" name="payment-method" value="arrival" checked onchange="togglePaymentInputs(false)" id="pay-on-arrival">
+              <span style="font-weight: 600; color: var(--text-primary);">Paiement sur place à la livraison (Espèces ou Carte)</span>
+            </label>
+            <p style="font-size: 12px; color: var(--text-muted); margin-left: 24px; margin-top: 4px;">Payez à l'aéroport ou à votre hôtel à Agadir lors de la remise du véhicule.</p>
+          </div>
+          <div style="margin-bottom: 20px;">
+            <label style="display: flex; align-items: center; gap: 10px; cursor: pointer;">
+              <input type="radio" name="payment-method" value="card" onchange="togglePaymentInputs(true)" id="pay-online">
+              <span style="font-weight: 600; color: var(--text-primary);">Paiement sécurisé en ligne par carte de crédit</span>
+            </label>
+            <p style="font-size: 12px; color: var(--text-muted); margin-left: 24px; margin-top: 4px;">Payez immédiatement pour accélérer les démarches administratives.</p>
+          </div>
+
+          <div id="payment-card-fields" style="display: none; border: 1px solid var(--card-border); border-radius: 6px; padding: 20px; background: rgba(0, 0, 0, 0.25); margin-top: 16px;">
+            <div class="form-group">
+              <label for="card-num">Numéro de carte</label>
+              <input type="text" class="form-control" id="card-num" placeholder="4000 1234 5678 9010">
+            </div>
+            <div style="display: grid; grid-template-columns: 2fr 1fr; gap: 16px;">
+              <div class="form-group">
+                <label for="card-expiry">Date d'expiration</label>
+                <input type="text" class="form-control" id="card-expiry" placeholder="MM/AA">
+              </div>
+              <div class="form-group">
+                <label for="card-cvv">CVV</label>
+                <input type="text" class="form-control" id="card-cvv" placeholder="123">
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Panel 4: Confirmation status -->
+        <div class="wizard-panel" id="panel-4">
+          <div class="confirmation-box">
+            <div class="confirmation-icon">✓</div>
+            <h4 style="font-size: 22px; color: var(--text-primary); margin-bottom: 8px;">Réservation Confirmée !</h4>
+            <p style="font-size: 14px; color: var(--text-muted);">Votre demande a été enregistrée avec succès. Notez votre numéro de dossier :</p>
+            <div class="res-id" id="confirmed-res-id">GT-2026-X82F</div>
+            
+            <!-- QR code dynamic SVG mockup -->
+            <div class="qr-code-placeholder" id="qr-code-box">
+              <svg viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg">
+                <!-- QR Code representation -->
+                <rect x="0" y="0" width="100" height="100" fill="#fff"/>
+                <rect x="10" y="10" width="20" height="20" fill="#0D1B2A"/>
+                <rect x="15" y="15" width="10" height="10" fill="#fff"/>
+                <rect x="70" y="10" width="20" height="20" fill="#0D1B2A"/>
+                <rect x="75" y="15" width="10" height="10" fill="#fff"/>
+                <rect x="10" y="70" width="20" height="20" fill="#0D1B2A"/>
+                <rect x="15" y="75" width="10" height="10" fill="#fff"/>
+                <!-- inner elements -->
+                <rect x="40" y="10" width="10" height="30" fill="#0D1B2A"/>
+                <rect x="10" y="40" width="30" height="10" fill="#0D1B2A"/>
+                <rect x="50" y="40" width="20" height="20" fill="#0D1B2A"/>
+                <rect x="70" y="60" width="20" height="20" fill="#0D1B2A"/>
+                <rect x="40" y="70" width="20" height="10" fill="#0D1B2A"/>
+              </svg>
+            </div>
+            <p style="font-size: 13px; color: var(--text-muted); max-width: 450px; margin: 0 auto;">Un email de confirmation contenant votre bon d'échange et l'accès GPS vous a été envoyé. Présentez ce code lors de la réception de votre véhicule.</p>
+          </div>
+        </div>
+
+        <!-- Wizard Navigation buttons -->
+        <div class="wizard-buttons" id="wizard-nav-buttons">
+          <button class="btn-secondary" onclick="prevWizardStep()" id="btn-prev-step" style="visibility: hidden;">Précédent</button>
+          <button class="btn-primary" onclick="nextWizardStep()" id="btn-next-step">Continuer</button>
+        </div>
+
+      </div>
+    </div>
+  </div>
+
+  <!-- FOOTER -->
+  <footer class="footer-logo">
+    <div class="container">
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 420 80" width="220" height="60" style="margin: 0 auto;">
+        <g transform="skewX(-14) translate(15, 2)">
+          <path d="M 108,12 L 40,12 C 18,12 10,24 10,44 C 10,64 18,76 40,76 L 86,76 C 92,76 94,72 94,66 L 94,60 C 94,54 90,52 86,52 L 42,52 C 28,52 24,47 24,44 C 24,41 28,36 42,36 L 94,36 C 102,36 106,30 106,24 L 106,20 C 106,14 102,12 94,12 Z" fill="#FFFFFF"/>
+          <path d="M 64,36 L 112,36 L 112,46 L 94,46 L 88,86 L 74,86 L 80,46 L 64,46 Z" fill="#2196F3"/>
+        </g>
+        <text x="126" y="44" font-family="'Barlow Condensed', Arial Narrow, sans-serif" font-weight="800" font-style="italic" font-size="34" fill="#FFFFFF" letter-spacing="1">GT-LOCATION</text>
+        <line x1="126" y1="58" x2="169" y2="58" stroke="#2196F3" stroke-width="1.5"/>
+        <text x="174" y="62" font-family="'Barlow Condensed', Arial Narrow, sans-serif" font-weight="600" font-size="10.5" fill="#2196F3" letter-spacing="3">LA ROUTE, EN TOUTE CONFIANCE</text>
+        <line x1="329" y1="58" x2="379" y2="58" stroke="#2196F3" stroke-width="1.5"/>
+      </svg>
+      <div class="footer-text">
+        <p>&copy; 2026 GT-LOCATION Agadir. Tous droits réservés.</p>
+        <p style="margin-top: 6px; color: var(--text-muted); font-size: 11px;">Studio de design ELABBAR — Agadir, Maroc</p>
+      </div>
+    </div>
+  </footer>
+
+  <!-- FLOATING ASSISTANT & COMPLAINT HUB -->
+  <div class="floating-hub" id="floating-hub">
+     <!-- Hub Actions Menu (expandable) -->
+    <div class="hub-actions">
+      <!-- Emergency Button -->
+      <button class="hub-btn emergency-btn" onclick="toggleHubWindow('emergency-window')" title="Signaler Panne / Accident">🚨</button>
+      <!-- Complaint Button -->
+      <button class="hub-btn complaints-btn" onclick="toggleHubWindow('complaint-window')" title="Réclamations Client">⚠️</button>
+      <!-- Chatbot Assistant Button -->
+      <button class="hub-btn chatbot-btn" onclick="toggleHubWindow('chatbot-window')" title="Assistant Chatbot">💬</button>
+    </div>
+    <!-- Main trigger button -->
+    <button class="hub-btn main-trigger" onclick="toggleHubWindow('chatbot-window')" title="Besoin d'aide ?">⚡</button>
+
+    <!-- Chatbot Window -->
+    <div class="hub-window" id="chatbot-window">
+      <div class="hub-window-header">
+        <h4>Assistant IA GT-Location</h4>
+        <button class="hub-window-close" onclick="closeHubWindow('chatbot-window')">&times;</button>
+      </div>
+      <div class="hub-window-body" id="chat-body">
+        <div class="chat-messages" id="chat-messages">
+          <div class="chat-msg bot">Bonjour ! Je suis l'assistant virtuel GT-Location. Comment puis-je vous aider aujourd'hui ? (Ex: tarifs, Agadir, livraison, aéroport)</div>
+        </div>
+      </div>
+      <div class="chat-input-area">
+        <input type="text" class="chat-input" id="chat-input" placeholder="Posez votre question..." onkeypress="handleChatKeyPress(event)">
+        <button class="chat-send-btn" onclick="sendChatMessage()">➔</button>
+      </div>
+    </div>
+
+    <!-- Complaint Window -->
+    <div class="hub-window" id="complaint-window">
+      <div class="hub-window-header">
+        <h4>Déposer une Réclamation</h4>
+        <button class="hub-window-close" onclick="closeHubWindow('complaint-window')">&times;</button>
+      </div>
+      <div class="hub-window-body">
+        <form class="complaint-form" onsubmit="event.preventDefault(); submitClientComplaint();">
+          <div>
+            <label for="complaint-email">Email</label>
+            <input type="email" class="form-control" id="complaint-email" required placeholder="nom@exemple.com" style="background: rgba(0,0,0,0.2); border: 1px solid var(--card-border); color: #fff;">
+          </div>
+          <div>
+            <label for="complaint-res-id">Réf Réservation (Optionnel)</label>
+            <input type="text" class="form-control" id="complaint-res-id" placeholder="Ex: GT-2026-A1B2" style="background: rgba(0,0,0,0.2); border: 1px solid var(--card-border); color: #fff;">
+          </div>
+          <div>
+            <label for="complaint-message">Description du problème</label>
+            <textarea class="form-control" id="complaint-message" required rows="3" placeholder="Expliquez-nous votre problème..." style="background: rgba(0,0,0,0.2); border: 1px solid var(--card-border); color: #fff; resize: vertical;"></textarea>
+          </div>
+          <button type="submit" class="btn-primary" style="padding: 8px 0; margin-top: 8px; font-weight:700;">Envoyer</button>
+        </form>
+      </div>
+    </div>
+
+    <!-- Emergency Incident Window -->
+    <div class="hub-window" id="emergency-window">
+      <div class="hub-window-header" style="background: rgba(239,68,68,0.1); border-bottom: 1px solid rgba(239,68,68,0.2);">
+        <h4 style="color: var(--danger); font-weight:700;">🚨 Assistance Urgence</h4>
+        <button class="hub-window-close" onclick="closeHubWindow('emergency-window')">&times;</button>
+      </div>
+      <div class="hub-window-body">
+        <div style="background: rgba(239,68,68,0.08); border-left: 3px solid var(--danger); padding: 10px; border-radius: 4px; margin-bottom: 16px; font-size:12px; line-height: 1.4;">
+          <strong style="color: #fff; display:block; margin-bottom: 4px;">CONSIGNES DE SÉCURITÉ :</strong>
+          1. Allumez les feux de détresse & mettez le gilet.<br>
+          2. Sécurisez les passagers derrière les barrières.<br>
+          3. Appelez notre support d'urgence : <a href="tel:+212600000000" style="color:var(--danger); font-weight:700;">+212 600-000000</a> (24/7).
+        </div>
+
+        <form class="complaint-form" onsubmit="event.preventDefault(); submitClientIncident();">
+          <div>
+            <label for="incident-type">Type de sinistre</label>
+            <select class="form-control" id="incident-type" required style="background: rgba(0,0,0,0.2); border: 1px solid var(--card-border); color: #fff;">
+              <option value="Accident">Accident de la route</option>
+              <option value="Panne">Panne technique / Moteur</option>
+              <option value="Autre">Autre urgence</option>
+            </select>
+          </div>
+          <div>
+            <label for="incident-email">Votre Email</label>
+            <input type="email" class="form-control" id="incident-email" required placeholder="nom@exemple.com" style="background: rgba(0,0,0,0.2); border: 1px solid var(--card-border); color: #fff;">
+          </div>
+          <div>
+            <label for="incident-res-id">Réf Réservation</label>
+            <input type="text" class="form-control" id="incident-res-id" required placeholder="Ex: GT-2026-A1B2" style="background: rgba(0,0,0,0.2); border: 1px solid var(--card-border); color: #fff;">
+          </div>
+          <div>
+            <label for="incident-message">Détails & Position GPS</label>
+            <textarea class="form-control" id="incident-message" required rows="2" placeholder="Précisez votre position et les détails..." style="background: rgba(0,0,0,0.2); border: 1px solid var(--card-border); color: #fff; resize: vertical;"></textarea>
+          </div>
+          <button type="submit" class="btn-primary" style="background: var(--danger); border-color: var(--danger); padding: 8px 0; margin-top: 8px; font-weight:700;">Signaler l'Urgence</button>
+        </form>
+    </div>
+  </div>
+  </div>
+
+  <script src="js/app.js"></script>
+</body>
+</html>
